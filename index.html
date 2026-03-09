@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coaching Ejecutivo - El Juego</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0a0a1a; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+
+const scenarios = [
+  {
+    id: 1,
+    situation: "Tu equipo no alcanza los objetivos trimestrales. Como ejecutivo, ¿qué hace un coach ejecutivo contigo?",
+    options: [
+      { text: "Te dice exactamente qué hacer para mejorar los números", correct: false, feedback: "❌ El coaching NO da respuestas directas. Un mentor lo haría, no un coach." },
+      { text: "Te hace preguntas poderosas para que identifiques tú mismo las causas y soluciones", correct: true, feedback: "✅ ¡Exacto! El coaching usa preguntas para activar tu propio pensamiento estratégico." },
+      { text: "Evalúa el desempeño de tu equipo y presenta un informe", correct: false, feedback: "❌ Eso es consultoría. El coaching se enfoca en ti como líder, no en auditar tu equipo." },
+    ],
+    insight: "El coaching ejecutivo potencia tu capacidad de encontrar tus propias soluciones.",
+  },
+  {
+    id: 2,
+    situation: "¿Cuál de estos resultados es el objetivo PRINCIPAL del coaching ejecutivo?",
+    options: [
+      { text: "Aprender nuevas habilidades técnicas de gestión empresarial", correct: false, feedback: "❌ Eso corresponde más a la formación o capacitación empresarial." },
+      { text: "Expandir la autoconciencia del líder y su efectividad en el rol", correct: true, feedback: "✅ ¡Correcto! El foco es el crecimiento del líder desde adentro hacia afuera." },
+      { text: "Resolver los conflictos interpersonales del equipo directivo", correct: false, feedback: "❌ Eso puede ser un beneficio secundario, pero no el objetivo central." },
+    ],
+    insight: "El coaching ejecutivo transforma cómo el líder se percibe a sí mismo y su impacto.",
+  },
+  {
+    id: 3,
+    situation: "María es CEO y siente que sus decisiones importantes se bloquean por el miedo al fracaso. ¿Qué herramienta usa el coach ejecutivo?",
+    options: [
+      { text: "La diagnostica con pruebas psicológicas y le prescribe un plan de acción", correct: false, feedback: "❌ El coach no diagnostica ni prescribe. Eso es psicoterapia o consultoría." },
+      { text: "Explora con ella sus creencias limitantes y la ayuda a resignificarlas", correct: true, feedback: "✅ ¡Sí! El coaching trabaja con el sistema de creencias que frena al líder." },
+      { text: "Le recomienda delegar más decisiones para reducir su carga mental", correct: false, feedback: "❌ Dar consejos es función del mentor. El coach facilita el proceso de descubrimiento propio." },
+    ],
+    insight: "Las creencias limitantes son uno de los principales obstáculos que aborda el coaching ejecutivo.",
+  },
+  {
+    id: 4,
+    situation: "¿Cuánto suele durar un proceso de coaching ejecutivo efectivo?",
+    options: [
+      { text: "Una sesión intensiva de 8 horas", correct: false, feedback: "❌ Una sesión no genera cambios sostenibles. El cambio real requiere tiempo y reflexión." },
+      { text: "3 a 12 meses con sesiones periódicas", correct: true, feedback: "✅ ¡Correcto! Un proceso sostenido permite integrar cambios reales en el comportamiento del líder." },
+      { text: "Un curso de 4 semanas con contenido estructurado", correct: false, feedback: "❌ Un curso es formación, no coaching. El coaching es personalizado y no sigue un currículo fijo." },
+    ],
+    insight: "El cambio de comportamiento duradero en líderes requiere un proceso sostenido en el tiempo.",
+  },
+  {
+    id: 5,
+    situation: "¿Cuál es la diferencia CLAVE entre un coach ejecutivo y un mentor empresarial?",
+    options: [
+      { text: "El mentor tiene más experiencia en el sector de la empresa", correct: false, feedback: "❌ Aunque puede ser cierto, no es la diferencia clave entre los dos roles." },
+      { text: "El coach facilita el autodescubrimiento; el mentor comparte su experiencia y consejos", correct: true, feedback: "✅ ¡Perfecto! El coach cree que el cliente tiene las respuestas; el mentor las aporta desde su trayectoria." },
+      { text: "El coach trabaja con grupos y el mentor trabaja individualmente", correct: false, feedback: "❌ Ambos pueden trabajar de forma individual. La diferencia es el enfoque, no el formato." },
+    ],
+    insight: "Coach ≠ Mentor. El coach confía en que el líder tiene dentro de sí las respuestas que necesita.",
+  },
+];
+
+const pillars = [
+  { icon: "🧠", title: "Autoconciencia", desc: "El líder descubre sus patrones, fortalezas y áreas de crecimiento" },
+  { icon: "🎯", title: "Claridad de visión", desc: "Define metas poderosas alineadas con sus valores y propósito" },
+  { icon: "💬", title: "Preguntas poderosas", desc: "El coach activa el pensamiento profundo con las preguntas correctas" },
+  { icon: "🔄", title: "Acción y reflexión", desc: "Ciclos de experimentación y aprendizaje continuo" },
+];
+
+function App() {
+  const [phase, setPhase] = React.useState("intro");
+  const [current, setCurrent] = React.useState(0);
+  const [score, setScore] = React.useState(0);
+  const [selected, setSelected] = React.useState(null);
+  const [answered, setAnswered] = React.useState(false);
+  const [answers, setAnswers] = React.useState([]);
+  const [showInsight, setShowInsight] = React.useState(false);
+
+  const q = scenarios[current];
+
+  function handleOption(i) {
+    if (answered) return;
+    const correct = q.options[i].correct;
+    setSelected(i);
+    setAnswered(true);
+    setShowInsight(false);
+    if (correct) setScore(s => s + 1);
+    setAnswers(a => [...a, correct]);
+    setTimeout(() => setShowInsight(true), 400);
+  }
+
+  function nextQuestion() {
+    if (current + 1 < scenarios.length) {
+      setCurrent(c => c + 1);
+      setSelected(null);
+      setAnswered(false);
+      setShowInsight(false);
+    } else {
+      setPhase("result");
+    }
+  }
+
+  const pct = Math.round((score / scenarios.length) * 100);
+  const resultMsg =
+    pct >= 80
+      ? { emoji: "🏆", title: "¡Experto en Coaching!", sub: "Tienes una comprensión sólida del coaching ejecutivo." }
+      : pct >= 60
+      ? { emoji: "📈", title: "¡Buen avance!", sub: "Ya entiendes los conceptos clave. Sigue explorando." }
+      : { emoji: "🌱", title: "Aquí empieza tu camino", sub: "El coaching ejecutivo tiene mucho que ofrecerte. ¡Explora más!" };
+
+  return (
+    <div style={{ minHeight: "100vh", background: "linear-gradient(135deg, #0a0a1a 0%, #0d1b3e 50%, #0a1628 100%)", fontFamily: "Georgia, serif", color: "#e8e0d0", padding: 0, position: "relative", overflow: "hidden" }}>
+      <div style={{ position: "fixed", top: "-100px", right: "-100px", width: "400px", height: "400px", borderRadius: "50%", background: "radial-gradient(circle, rgba(212,175,55,0.08) 0%, transparent 70%)", pointerEvents: "none" }} />
+      <div style={{ position: "fixed", bottom: "-150px", left: "-100px", width: "500px", height: "500px", borderRadius: "50%", background: "radial-gradient(circle, rgba(100,149,237,0.06) 0%, transparent 70%)", pointerEvents: "none" }} />
+
+      <div style={{ maxWidth: "760px", margin: "0 auto", padding: "40px 24px", position: "relative", zIndex: 1 }}>
+
+        {phase === "intro" && (
+          <div style={{ textAlign: "center", animation: "fadeIn 0.8s ease" }}>
+            <div style={{ fontSize: "64px", marginBottom: "16px" }}>🧭</div>
+            <h1 style={{ fontSize: "clamp(28px,5vw,48px)", fontWeight: 300, letterSpacing: "0.04em", color: "#d4af37", marginBottom: "8px", lineHeight: 1.2 }}>Coaching Ejecutivo</h1>
+            <p style={{ fontSize: "16px", letterSpacing: "0.2em", color: "#8899bb", textTransform: "uppercase", marginBottom: "40px" }}>¿Qué sabes realmente?</p>
+
+            <div style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(212,175,55,0.2)", borderRadius: "16px", padding: "32px", marginBottom: "40px", textAlign: "left" }}>
+              <p style={{ fontSize: "17px", lineHeight: "1.8", color: "#c8c0b0", margin: 0 }}>
+                El <strong style={{ color: "#d4af37" }}>coaching ejecutivo</strong> es un proceso personalizado que acompaña a líderes y directivos a alcanzar su máximo potencial —no dándoles respuestas, sino activando su propio pensamiento estratégico.
+              </p>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "16px", marginBottom: "40px" }}>
+              {pillars.map((p, i) => (
+                <div key={i} style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "12px", padding: "20px", textAlign: "left" }}>
+                  <div style={{ fontSize: "28px", marginBottom: "8px" }}>{p.icon}</div>
+                  <div style={{ fontSize: "14px", fontWeight: 600, color: "#d4af37", marginBottom: "6px", letterSpacing: "0.05em" }}>{p.title}</div>
+                  <div style={{ fontSize: "13px", color: "#8899bb", lineHeight: "1.5" }}>{p.desc}</div>
+                </div>
+              ))}
+            </div>
+
+            <button onClick={() => setPhase("game")} style={{ background: "linear-gradient(135deg, #d4af37, #b8962e)", border: "none", borderRadius: "50px", padding: "16px 48px", fontSize: "16px", fontFamily: "Georgia, serif", color: "#0a0a1a", fontWeight: 600, cursor: "pointer", letterSpacing: "0.05em", boxShadow: "0 8px 32px rgba(212,175,55,0.3)" }}>
+              Iniciar el juego →
+            </button>
+          </div>
+        )}
+
+        {phase === "game" && (
+          <div style={{ animation: "fadeIn 0.5s ease" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "40px" }}>
+              <span style={{ fontSize: "13px", color: "#6677aa", letterSpacing: "0.1em" }}>PREGUNTA {current + 1}/{scenarios.length}</span>
+              <div style={{ flex: 1, height: "3px", background: "rgba(255,255,255,0.08)", borderRadius: "2px" }}>
+                <div style={{ width: `${((current + (answered ? 1 : 0)) / scenarios.length) * 100}%`, height: "100%", background: "linear-gradient(90deg, #d4af37, #6699ff)", borderRadius: "2px", transition: "width 0.5s ease" }} />
+              </div>
+              <span style={{ fontSize: "13px", color: "#d4af37" }}>⭐ {score}</span>
+            </div>
+
+            <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "16px", padding: "28px", marginBottom: "24px" }}>
+              <p style={{ fontSize: "18px", lineHeight: "1.7", color: "#e8e0d0", margin: 0 }}>{q.situation}</p>
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "12px", marginBottom: "24px" }}>
+              {q.options.map((opt, i) => {
+                const isSelected = selected === i;
+                const isCorrect = opt.correct;
+                let bg = "rgba(255,255,255,0.03)";
+                let border = "1px solid rgba(255,255,255,0.1)";
+                let textColor = "#c8c0b0";
+                if (answered && isCorrect) { bg = "rgba(80,200,120,0.12)"; border = "1px solid rgba(80,200,120,0.4)"; textColor = "#80e0a0"; }
+                else if (answered && isSelected && !isCorrect) { bg = "rgba(220,80,80,0.12)"; border = "1px solid rgba(220,80,80,0.4)"; textColor = "#e08080"; }
+                return (
+                  <button key={i} onClick={() => handleOption(i)} style={{ background: bg, border, borderRadius: "12px", padding: "18px 24px", fontSize: "15px", color: textColor, textAlign: "left", cursor: answered ? "default" : "pointer", transition: "all 0.3s ease", fontFamily: "Georgia, serif", lineHeight: "1.5" }}>
+                    <span style={{ color: "#d4af37", marginRight: "12px", fontWeight: "bold" }}>{String.fromCharCode(65 + i)}.</span>
+                    {opt.text}
+                    {answered && isSelected && <span style={{ float: "right" }}>{isCorrect ? "✓" : "✗"}</span>}
+                    {answered && !isSelected && isCorrect && <span style={{ float: "right" }}>✓</span>}
+                  </button>
+                );
+              })}
+            </div>
+
+            {answered && (
+              <div style={{ animation: "slideUp 0.4s ease" }}>
+                <div style={{ background: "rgba(212,175,55,0.08)", border: "1px solid rgba(212,175,55,0.25)", borderRadius: "12px", padding: "20px", marginBottom: "16px" }}>
+                  <div style={{ fontSize: "14px", color: "#8899bb", marginBottom: "6px", letterSpacing: "0.08em" }}>RESPUESTA</div>
+                  <p style={{ margin: 0, fontSize: "15px", color: "#c8c0b0", lineHeight: "1.6" }}>{q.options[selected].feedback}</p>
+                </div>
+                {showInsight && (
+                  <div style={{ background: "rgba(100,149,237,0.08)", border: "1px solid rgba(100,149,237,0.2)", borderRadius: "12px", padding: "20px", marginBottom: "20px", animation: "fadeIn 0.5s ease" }}>
+                    <div style={{ fontSize: "13px", color: "#6699ff", marginBottom: "6px", letterSpacing: "0.08em" }}>💡 INSIGHT</div>
+                    <p style={{ margin: 0, fontSize: "15px", color: "#aabbdd", lineHeight: "1.6" }}>{q.insight}</p>
+                  </div>
+                )}
+                <button onClick={nextQuestion} style={{ width: "100%", background: "linear-gradient(135deg, #d4af37, #b8962e)", border: "none", borderRadius: "12px", padding: "16px", fontSize: "16px", color: "#0a0a1a", cursor: "pointer", fontFamily: "Georgia, serif", fontWeight: 600, letterSpacing: "0.04em" }}>
+                  {current + 1 < scenarios.length ? "Siguiente pregunta →" : "Ver resultados →"}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {phase === "result" && (
+          <div style={{ textAlign: "center", animation: "fadeIn 0.8s ease" }}>
+            <div style={{ fontSize: "72px", marginBottom: "16px" }}>{resultMsg.emoji}</div>
+            <h2 style={{ fontSize: "36px", color: "#d4af37", fontWeight: 300, marginBottom: "8px" }}>{resultMsg.title}</h2>
+            <p style={{ color: "#8899bb", marginBottom: "40px", fontSize: "16px" }}>{resultMsg.sub}</p>
+
+            <div style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(212,175,55,0.2)", borderRadius: "20px", padding: "40px", marginBottom: "32px" }}>
+              <div style={{ fontSize: "80px", fontWeight: 200, color: "#d4af37", lineHeight: 1 }}>{pct}%</div>
+              <div style={{ color: "#6677aa", marginTop: "8px", fontSize: "15px" }}>{score} de {scenarios.length} respuestas correctas</div>
+              <div style={{ display: "flex", justifyContent: "center", gap: "8px", marginTop: "24px" }}>
+                {answers.map((a, i) => (
+                  <div key={i} style={{ width: "36px", height: "36px", borderRadius: "50%", background: a ? "rgba(80,200,120,0.2)" : "rgba(220,80,80,0.2)", border: `2px solid ${a ? "#50c878" : "#dc5050"}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "16px" }}>
+                    {a ? "✓" : "✗"}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "16px", padding: "28px", marginBottom: "32px", textAlign: "left" }}>
+              <h3 style={{ color: "#d4af37", fontSize: "16px", letterSpacing: "0.1em", marginBottom: "16px", fontWeight: 400 }}>¿QUÉ ES EL COACHING EJECUTIVO?</h3>
+              <p style={{ color: "#9aa8c0", lineHeight: "1.8", margin: 0, fontSize: "15px" }}>
+                Es una <strong style={{ color: "#d4af37" }}>alianza de desarrollo profesional</strong> entre un coach certificado y un líder. A través de conversaciones estructuradas, el coach usa preguntas poderosas, escucha activa y herramientas de reflexión para que el ejecutivo amplíe su autoconciencia, supere sus bloqueos y alcance sus objetivos con mayor claridad y confianza.
+              </p>
+            </div>
+
+            <button onClick={() => { setPhase("intro"); setCurrent(0); setScore(0); setSelected(null); setAnswered(false); setAnswers([]); setShowInsight(false); }} style={{ background: "transparent", border: "1px solid rgba(212,175,55,0.4)", borderRadius: "50px", padding: "14px 40px", fontSize: "15px", color: "#d4af37", cursor: "pointer", fontFamily: "Georgia, serif", letterSpacing: "0.05em" }}>
+              ↩ Volver a jugar
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
